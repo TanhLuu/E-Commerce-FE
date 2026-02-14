@@ -55,7 +55,10 @@ export default function MyOrdersPage() {
               )}
             </div>
           ) : (
-            <OrderList orders={filteredOrders} onOrderCancelled={refetch} />
+            <OrderList
+              orders={filteredOrders}
+              onOrderCancelled={refetch}
+            />
           )}
         </div>
       </main>

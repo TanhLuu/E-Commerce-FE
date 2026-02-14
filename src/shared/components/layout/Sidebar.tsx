@@ -7,7 +7,6 @@ import {
   ShoppingBagIcon,
   UserCircleIcon,
   Cog6ToothIcon,
-  InboxIcon,
   PowerIcon,
   UsersIcon,
   ChevronDownIcon,
@@ -234,19 +233,6 @@ const Sidebar = () => {
               </button>
             </li>
           )}
-
-          {/* Inbox with badge */}
-          <li>
-            <button className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-blue-50 transition-colors">
-              <div className="flex items-center gap-3">
-                <InboxIcon className="h-5 w-5 text-slate-700" />
-                <span className="font-medium text-slate-700">Inbox</span>
-              </div>
-              <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">
-                14
-              </span>
-            </button>
-          </li>
 
           {/* Profile */}
           <li>

@@ -17,6 +17,8 @@ export interface OrderListItem {
 }
 
 export interface OrderItem {
+  orderItemId?: string;
+  id?: string;
   productId: string;
   productName: string;
   price: number;

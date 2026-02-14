@@ -1,5 +1,6 @@
 // src/features/auth/api/authApi.ts
 import axiosClient from "../../../shared/api/axiosClient";
+import axiosAuth from "../../../shared/api/axiosAuth";
 
 /* =======================
    LOGIN
@@ -56,5 +57,5 @@ export const authApi = {
 
   /* CHANGE PASSWORD */
   changePassword: (data: ChangePasswordRequest) =>
-    axiosClient.post("/auth/change-password", data),
+    axiosAuth.post("/auth/change-password", data),
 };

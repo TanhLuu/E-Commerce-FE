@@ -1,26 +1,33 @@
 import { useNavigate } from "react-router-dom";
 import { orderApi } from "../api/orderApi";
-import type { OrderListItem } from "../types/order";
-import { getOrderStatusColor, formatPrice, formatDate, getOrderStatusText } from "../utils/orderHelpers";
+import { OrderStatus, type OrderListItem } from "../types/order";
+import {
+  getOrderStatusColor,
+  formatPrice,
+  formatDate,
+  getOrderStatusText,
+} from "../utils/orderHelpers";
 
 interface OrderListProps {
   orders: OrderListItem[];
   onOrderCancelled?: () => void;
 }
 
-export default function OrderList({ orders, onOrderCancelled }: OrderListProps) {
+export default function OrderList({
+  orders,
+  onOrderCancelled,
+}: OrderListProps) {
   const navigate = useNavigate();
 
   const handleCancelOrder = async (e: React.MouseEvent, orderId: string) => {
     e.stopPropagation();
-    
-    if (!confirm('Bạn có chắc muốn hủy đơn hàng này?')) return;
+
+    if (!confirm("Ban co chac muon huy don hang nay?")) return;
 
     try {
       await orderApi.cancelOrder(orderId);
       onOrderCancelled?.();
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   return (
@@ -35,9 +42,13 @@ export default function OrderList({ orders, onOrderCancelled }: OrderListProps) 
             <div className="flex-1">
               <div className="flex items-center gap-4 mb-3">
                 <h3 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
-                  Đơn hàng #{order.orderId.slice(0, 8)}
+                  Don hang #{order.orderId.slice(0, 8)}
                 </h3>
-                <span className={`px-4 py-1.5 rounded-full text-sm font-semibold border-2 ${getOrderStatusColor(order.status)}`}>
+                <span
+                  className={`px-4 py-1.5 rounded-full text-sm font-semibold border-2 ${getOrderStatusColor(
+                    order.status
+                  )}`}
+                >
                   {getOrderStatusText(order.status)}
                 </span>
               </div>
@@ -45,17 +56,17 @@ export default function OrderList({ orders, onOrderCancelled }: OrderListProps) 
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right">
-                <p className="text-sm text-gray-600 mb-1">Tổng tiền</p>
+                <p className="text-sm text-gray-600 mb-1">Tong tien</p>
                 <p className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                   {formatPrice(order.totalAmount)}
                 </p>
               </div>
-              {order.status === 0 && (
+              {order.status === OrderStatus.Pending && (
                 <button
                   onClick={(e) => handleCancelOrder(e, order.orderId)}
                   className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all font-semibold text-sm shadow-md hover:shadow-lg"
                 >
-                  Hủy đơn
+                  Huy don
                 </button>
               )}
             </div>
