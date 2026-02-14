@@ -14,6 +14,7 @@ import {
   ChatBubbleLeftRightIcon,
 } from "@heroicons/react/24/solid";
 import ChangePasswordModal from "../../../features/auth/components/ChangePasswordModal";
+import UpdateProfileModal from "../../../features/user/components/UpdateProfileModal";
 import ChatManagementPanel from "../../../features/chat/components/ChatManagementPanel";
 import { chatSignalRService } from "../../../features/chat/services/chatSignalRService";
 
@@ -24,6 +25,7 @@ const Sidebar = () => {
     return saved ? Number(saved) : 0;
   });
   const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
+  const [isUpdateProfileModalOpen, setIsUpdateProfileModalOpen] = useState(false);
   const [isChatPanelOpen, setIsChatPanelOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(false);
   const location = useLocation();
@@ -86,7 +88,7 @@ const Sidebar = () => {
       <div className="p-6 border-b border-slate-200 flex items-center justify-between gap-2">
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-blue-600">E-Commerce</h2>
+            <h2 className="text-xl font-bold text-blue-600">Thương mại điện tử</h2>
             {hasAccess(["Admin", "Staff"]) && (
               <div className="flex items-center gap-1.5">
                 <div className={`w-2 h-2 rounded-full ${
@@ -95,16 +97,16 @@ const Sidebar = () => {
                 <span className={`text-xs font-medium ${
                   isOnline ? "text-green-600" : "text-gray-500"
                 }`}>
-                  {isOnline ? "Online" : "Offline"}
+                  {isOnline ? "Trực tuyến" : "Ngoại tuyến"}
                 </span>
               </div>
             )}
           </div>
           {user && (
             <div className="mt-3">
-              <p className="text-xs text-slate-600">Welcome back</p>
+              <p className="text-xs text-slate-600">Chào mừng trở lại</p>
               <p className="text-sm font-semibold text-slate-900 truncate">{user.email || user.username}</p>
-              <span className="inline-block mt-1 px-2 py-1 bg-gradient-to-r from-blue-600 to-blue-500 text-white text-xs rounded-full">{role || "Guest"}</span>
+              <span className="inline-block mt-1 px-2 py-1 bg-gradient-to-r from-blue-600 to-blue-500 text-white text-xs rounded-full">{role || "Khách"}</span>
             </div>
           )}
         </div>
@@ -125,7 +127,7 @@ const Sidebar = () => {
                 }`}
               >
                 <PresentationChartBarIcon className={`h-5 w-5 ${isActive("/dashboard") ? "text-blue-600" : "text-blue-600"}`} />
-                <span className="font-medium">Dashboard</span>
+                <span className="font-medium">Bảng điều khiển</span>
               </Link>
             </li>
           )}
@@ -140,7 +142,7 @@ const Sidebar = () => {
                 <div className="flex items-center gap-3">
                   <ShoppingBagIcon className="h-5 w-5 text-green-600" />
                   <span className="font-medium text-slate-900">
-                    E-Commerce
+                    Quản lý bán hàng
                   </span>
                 </div>
                 <ChevronDownIcon
@@ -161,7 +163,7 @@ const Sidebar = () => {
                       }`}
                     >
                       <ChevronRightIcon className={`h-3 w-3 ${isActive("/orders-management") ? "text-blue-600" : "text-slate-700"}`} />
-                      <span className="text-sm">Orders</span>
+                      <span className="text-sm">Đơn hàng</span>
                     </Link>
                   </li>
                   <li>
@@ -174,7 +176,7 @@ const Sidebar = () => {
                       }`}
                     >
                       <ChevronRightIcon className={`h-3 w-3 ${isActive("/products-management") ? "text-blue-600" : "text-slate-700"}`} />
-                      <span className="text-sm">Products</span>
+                      <span className="text-sm">Sản phẩm</span>
                     </Link>
                   </li>
                   <li>
@@ -187,7 +189,20 @@ const Sidebar = () => {
                       }`}
                     >
                       <ChevronRightIcon className={`h-3 w-3 ${isActive("/categories-management") ? "text-blue-600" : "text-slate-700"}`} />
-                      <span className="text-sm">Categories</span>
+                      <span className="text-sm">Danh mục</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/reviews-management"
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                        isActive("/reviews-management")
+                          ? "bg-blue-50 text-blue-600"
+                          : "text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      <ChevronRightIcon className={`h-3 w-3 ${isActive("/reviews-management") ? "text-blue-600" : "text-slate-700"}`} />
+                      <span className="text-sm">Đánh giá</span>
                     </Link>
                   </li>
                 </ul>
@@ -212,7 +227,7 @@ const Sidebar = () => {
                 }`}
               >
                 <UsersIcon className={`h-5 w-5 ${isActive("/users-management") ? "text-blue-600" : "text-slate-700"}`} />
-                <span className="font-medium">Users</span>
+                <span className="font-medium">Người dùng</span>
               </Link>
             </li>
           )}
@@ -229,29 +244,34 @@ const Sidebar = () => {
                 }`}
               >
                 <ChatBubbleLeftRightIcon className={`h-5 w-5 ${isChatPanelOpen ? "text-blue-600" : "text-purple-600"}`} />
-                <span className="font-medium">Chat Support</span>
+                <span className="font-medium">Hỗ trợ chat</span>
               </button>
             </li>
           )}
 
           {/* Profile */}
           <li>
-            <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-blue-50 transition-colors">
+            <button
+              onClick={() => setIsUpdateProfileModalOpen(true)}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-blue-50 transition-colors"
+            >
               <UserCircleIcon className="h-5 w-5 text-slate-700" />
-              <span className="font-medium text-slate-700">Profile</span>
+              <span className="font-medium text-slate-700">Hồ sơ</span>
             </button>
           </li>
 
-          {/* Settings */}
-          <li>
-            <button 
-              onClick={() => setIsChangePasswordModalOpen(true)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-blue-50 transition-colors"
-            >
-              <Cog6ToothIcon className="h-5 w-5 text-slate-700" />
-              <span className="font-medium text-slate-700">Settings</span>
-            </button>
-          </li>
+          {/* Settings (hide for Admin) */}
+          {role !== "Admin" && (
+            <li>
+              <button 
+                onClick={() => setIsChangePasswordModalOpen(true)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-blue-50 transition-colors"
+              >
+                <Cog6ToothIcon className="h-5 w-5 text-slate-700" />
+                <span className="font-medium text-slate-700">Cài đặt</span>
+              </button>
+            </li>
+          )}
 
           {/* Divider */}
           <li>
@@ -268,7 +288,7 @@ const Sidebar = () => {
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors font-medium justify-center"
         >
           <PowerIcon className="h-5 w-5 text-red-600" />
-          <span className="text-red-600">Log Out</span>
+          <span className="text-red-600">Đăng xuất</span>
         </button>
       </div>
 
@@ -276,6 +296,12 @@ const Sidebar = () => {
       <ChangePasswordModal
         isOpen={isChangePasswordModalOpen}
         onClose={() => setIsChangePasswordModalOpen(false)}
+      />
+
+      {/* Update Profile Modal */}
+      <UpdateProfileModal
+        isOpen={isUpdateProfileModalOpen}
+        onClose={() => setIsUpdateProfileModalOpen(false)}
       />
 
       {/* Chat Management Panel */}

@@ -45,7 +45,7 @@ export default function OrderInfo({ order, showCustomerInfo = false }: OrderInfo
         <h3 className="text-xl font-bold text-gray-900 mb-4">Sản phẩm</h3>
         <div className="space-y-3">
           {order.items.map((item) => (
-            <div key={item.productId} className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
+            <div key={item.orderItemId ?? item.id ?? item.productId} className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
               <div className="flex-1">
                 <p className="font-semibold text-gray-900">{item.productName}</p>
                 <p className="text-gray-600 text-sm">

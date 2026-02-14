@@ -20,6 +20,7 @@ import PaymentSuccessPage from "../../features/payment/pages/PaymentSuccessPage"
 import PaymentCancelPage from "../../features/payment/pages/PaymentCancelPage";
 import MyPaymentsPage from "../../features/payment/pages/MyPaymentsPage";
 import ChatManagementPage from "../../features/chat/pages/ChatManagementPage";
+import ReviewsManagementPage from "../../features/review/pages/ReviewsManagementPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import RoleProtectedRoute from "./RoleProtectedRoute";
@@ -132,6 +133,15 @@ export default function AppRoutes() {
         element={
           <RoleProtectedRoute allow={["Admin", "Staff"]}>
             <ChatManagementPage />
+          </RoleProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/reviews-management"
+        element={
+          <RoleProtectedRoute allow={["Admin", "Staff"]}>
+            <ReviewsManagementPage />
           </RoleProtectedRoute>
         }
       />

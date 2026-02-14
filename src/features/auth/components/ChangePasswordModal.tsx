@@ -1,9 +1,10 @@
-// src/features/auth/components/ChangePasswordModal.tsx
+﻿// src/features/auth/components/ChangePasswordModal.tsx
 import { useMemo } from "react";
 import { authApi } from "../api/authApi";
 import { useFormState } from "../hooks/useFormState";
 import { usePasswordValidation } from "../hooks/usePasswordValidation";
 import { AlertMessage, FormButton, PasswordInput, PasswordRequirements } from "./form";
+import { decodeToken } from "../../../shared/utils/jwt";
 
 interface ChangePasswordModalProps {
   isOpen: boolean;
@@ -11,6 +12,10 @@ interface ChangePasswordModalProps {
 }
 
 export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProps) {
+  const token = localStorage.getItem("accessToken");
+  const role = token ? decodeToken(token)?.role : null;
+  const isAdmin = role === "Admin";
+
   const {
     values,
     loading,
@@ -43,7 +48,8 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
       isValid &&
       isConfirmPasswordMatch &&
       values.currentPassword !== values.newPassword &&
-      !loading
+      !loading &&
+      !isAdmin
     );
   }, [
     values.currentPassword,
@@ -52,6 +58,7 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
     isValid,
     isConfirmPasswordMatch,
     loading,
+    isAdmin,
   ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -118,14 +125,14 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
           <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-5 bg-gradient-to-br from-slate-50 to-white dark:from-slate-800 dark:to-slate-900">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                Đổi mật khẩu
+                Cập nhật mật khẩu
               </h3>
               <button
                 onClick={handleClose}
-                disabled={loading}
+                disabled={loading || isAdmin}
                 className="text-2xl text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 font-light"
               >
-                ×
+                X
               </button>
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
@@ -135,6 +142,13 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
 
           {/* Body */}
           <form onSubmit={handleSubmit} className="p-6 space-y-5">
+            {isAdmin && (
+              <AlertMessage
+                type="error"
+                message="Tài khoản Admin không được phép thay đổi thông tin cá nhân."
+              />
+            )}
+
             {/* SUCCESS MESSAGE */}
             {success && message && (
               <AlertMessage type="success" message={message} />
@@ -153,18 +167,18 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
               onChange={(value) => setFieldValue("currentPassword", value)}
               placeholder="Nhập mật khẩu hiện tại"
               required
-              disabled={loading}
+              disabled={loading || isAdmin}
             />
 
             {/* NEW PASSWORD */}
             <PasswordInput
               id="newPassword"
-              label="Mật khẩu mới"
+              label="Mât khẩu mới"
               value={values.newPassword}
               onChange={(value) => setFieldValue("newPassword", value)}
-              placeholder="Tạo mật khẩu mạnh"
+              placeholder="Tạo mât khẩu mới"
               required
-              disabled={loading}
+              disabled={loading || isAdmin}
               focusRingColor="purple"
               hoverIconColor="purple"
             />
@@ -175,9 +189,9 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
               label="Xác nhận mật khẩu"
               value={values.confirmPassword}
               onChange={(value) => setFieldValue("confirmPassword", value)}
-              placeholder="Nhập lại mật khẩu mới"
+              placeholder="Nhập lại mât khẩu mới"
               required
-              disabled={loading}
+              disabled={loading || isAdmin}
               showMatchIndicator
               isMatch={isConfirmPasswordMatch}
             />
@@ -196,7 +210,7 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
               <button
                 type="button"
                 onClick={handleClose}
-                disabled={loading}
+                disabled={loading || isAdmin}
                 className="flex-1 px-5 py-3 rounded-xl font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all duration-200 hover:scale-105 disabled:opacity-50 border-2 border-slate-200 dark:border-slate-700"
               >
                 Hủy
@@ -208,9 +222,9 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
                 loading={loading}
                 disabled={!canSubmit}
                 fullWidth
-                loadingText="Đang xử lý..."
+                loadingText="Äang xá»­ lÃ½..."
               >
-                Đổi mật khẩu
+                Cập nhật
               </FormButton>
             </div>
           </form>
@@ -219,4 +233,5 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
     </div>
   );
 }
+
 

@@ -9,6 +9,7 @@ import { cartApi } from "../../cart/api/cartApi";
 import { decodeToken } from "../../../shared/utils/jwt";
 import { useProductImages } from "../hooks/useProductImages";
 import type { ProductCustomerList } from "../types/product";
+import ProductReviews from "../../review/components/ProductReviews";
 
 export default function ProductDetailPage() {
   const { productId } = useParams<{ productId: string }>();
@@ -362,6 +363,8 @@ export default function ProductDetailPage() {
               </div>
             </div>
           </div>
+
+          {productId && <ProductReviews productId={productId} />}
 
         </div>
       </main>

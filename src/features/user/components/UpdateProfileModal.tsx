@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { userApi } from "../api/userApi";
 import { XMarkIcon, PencilIcon } from "@heroicons/react/24/outline";
 import type { MyProfile } from "../types/user";
+import { decodeToken } from "../../../shared/utils/jwt";
 
 interface UpdateProfileModalProps {
   isOpen: boolean;
@@ -14,6 +15,10 @@ export default function UpdateProfileModal({ isOpen, onClose }: UpdateProfileMod
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
+
+  const token = localStorage.getItem("accessToken");
+  const role = token ? decodeToken(token)?.role : null;
+  const canEditProfile = role !== "Admin";
 
   useEffect(() => {
     if (isOpen) {
@@ -38,6 +43,7 @@ export default function UpdateProfileModal({ isOpen, onClose }: UpdateProfileMod
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!canEditProfile) return;
     if (!email && !fullName) {
       return;
     }
@@ -120,15 +126,23 @@ export default function UpdateProfileModal({ isOpen, onClose }: UpdateProfileMod
             </div>
 
             {/* Edit Button */}
-            <div className="pt-4">
-              <button
-                onClick={() => setIsEditMode(true)}
-                className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95 font-semibold"
-              >
-                <PencilIcon className="h-5 w-5" />
-                <span>Sửa đổi thông tin</span>
-              </button>
-            </div>
+            {canEditProfile ? (
+              <div className="pt-4">
+                <button
+                  onClick={() => setIsEditMode(true)}
+                  className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95 font-semibold"
+                >
+                  <PencilIcon className="h-5 w-5" />
+                  <span>Sửa đổi thông tin</span>
+                </button>
+              </div>
+            ) : (
+              <div className="pt-4">
+                <div className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600 text-center">
+                  Tài khoản Admin không thể cập nhật thông tin hồ sơ.
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -190,3 +204,4 @@ export default function UpdateProfileModal({ isOpen, onClose }: UpdateProfileMod
     </div>
   );
 }
+

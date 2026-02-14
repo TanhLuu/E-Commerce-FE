@@ -88,7 +88,7 @@ export default function ProductTable({ products, onEdit, onToggleActive, onDelet
                     onClick={() => navigate(`/products/${product.id}/images`)}
                     className="px-3 py-1 text-sm font-medium bg-purple-50 hover:bg-purple-100 rounded transition-colors text-purple-700"
                   >
-                    🖼️ Hình ảnh
+                    Hình ảnh
                   </button>
                   
                   <button

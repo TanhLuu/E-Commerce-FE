@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MagnifyingGlassIcon, ShoppingCartIcon, UserCircleIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { cartApi } from "../../../features/cart/api/cartApi";
@@ -242,7 +242,7 @@ export default function Header({ onSearch }: HeaderProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm sản phẩm..."
+              placeholder="TÃ¬m kiáº¿m sáº£n pháº©m..."
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -262,3 +262,4 @@ export default function Header({ onSearch }: HeaderProps) {
     </header>
   );
 }
+

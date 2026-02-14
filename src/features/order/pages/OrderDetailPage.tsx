@@ -6,6 +6,7 @@ import DashboardLayout from "../../../shared/components/layout/DashboardLayout";
 import { decodeToken } from "../../../shared/utils/jwt";
 import { useOrderDetail } from "../hooks";
 import { OrderInfo, CustomerOrderActions, AdminOrderActions } from "../components";
+import CustomerOrderReviews from "../../review/components/CustomerOrderReviews";
 
 export default function OrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
@@ -87,6 +88,9 @@ export default function OrderDetailPage() {
           </div>
 
           <OrderInfo order={order} showCustomerInfo={isAdminOrStaff} />
+
+          {/* Customer Reviews */}
+          {!isAdminOrStaff && <CustomerOrderReviews order={order} />}
 
           <div className="border-t-2 border-gray-200 pt-6">
             <div className="flex justify-between items-center mb-6">
