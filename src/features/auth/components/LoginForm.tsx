@@ -28,8 +28,10 @@ export default function LoginForm({
     try {
       const result = await login(email, password);
       const decoded = decodeToken(result.accessToken);
+      const role = decoded.role
+        || decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
 
-      if (decoded.role === "Admin" || decoded.role === "Staff") {
+      if (role === "Admin" || role === "Staff") {
         window.location.href = "/dashboard";
       } else {
         window.location.href = "/";

@@ -23,7 +23,9 @@ export default function Header({ onSearch }: HeaderProps) {
   const token = localStorage.getItem("accessToken");
   const user = token ? decodeToken(token) : null;
   const customerId = user?.sub;
-  const role = user?.role || null;
+  const role = user?.role
+    || user?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"]
+    || null;
 
   useEffect(() => {
     if (customerId && role === "Customer") {
