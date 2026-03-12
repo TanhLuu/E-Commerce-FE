@@ -51,8 +51,11 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, selectedTota
             return;
           }
           
-          // Redirect tới trang thanh toán PayOS (tránh popup blocker khi dùng window.open)
-          window.location.href = paymentResponse.checkoutUrl;
+
+          // Redirect tới trang thanh toán PayOS
+          window.open(paymentResponse.checkoutUrl, "_blank");
+          onSuccess();
+
           onClose();
         } catch (paymentError: any) {
           setError(
