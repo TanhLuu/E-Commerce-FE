@@ -16,6 +16,7 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, selectedTota
   const [phoneNumber, setPhoneNumber] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(2); // COD mặc định (2)
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +29,7 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, selectedTota
       return;
     }
 
+    setError("");
     try {
       setLoading(true);
       const data: CheckoutRequest = { address, phoneNumber, paymentMethod };
@@ -45,16 +47,19 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, selectedTota
           const paymentResponse = await paymentApi.createPayOSPayment(response.orderId);
           
           if (!paymentResponse || !paymentResponse.checkoutUrl) {
-            onSuccess();
-            onClose();
+            setError("Không nhận được link thanh toán từ PayOS. Vui lòng thử lại.");
             return;
           }
           
           // Redirect tới trang thanh toán PayOS
-          window.location.href = paymentResponse.checkoutUrl;
-        } catch (paymentError: any) {
+          window.open(paymentResponse.checkoutUrl, "_blank");
           onSuccess();
           onClose();
+        } catch (paymentError: any) {
+          setError(
+            paymentError?.response?.data?.message ||
+            "Tạo thanh toán PayOS thất bại. Vui lòng thử lại."
+          );
         }
       } else {
         // COD → Đóng modal và thông báo thành công
@@ -65,7 +70,10 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, selectedTota
         onClose();
       }
     } catch (error: any) {
-      // Error handling removed
+      setError(
+        error?.response?.data?.message ||
+        "Đặt hàng thất bại. Vui lòng thử lại."
+      );
     } finally {
       setLoading(false);
     }
@@ -88,6 +96,11 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, selectedTota
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="bg-red-50 border border-red-300 text-red-700 rounded-xl px-4 py-3 text-sm">
+              {error}
+            </div>
+          )}
           <div>
             <label htmlFor="address" className="block text-sm font-semibold text-gray-700 mb-2">
               Địa chỉ giao hàng <span className="text-red-500">*</span>
