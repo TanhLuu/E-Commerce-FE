@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import axiosAuth from "../../../shared/api/axiosAuth";
 import { paymentApi } from "../api/paymentApi";
+import { getErrorMessage } from "../../../shared/utils/errors";
 
 interface PaymentVerificationResult {
   orderId: string | null;
@@ -45,11 +46,9 @@ export function usePaymentVerification(isCancel: boolean = false): PaymentVerifi
         if (!isCancel) {
           setVerified(true);
         }
-      } catch (err: any) {
+      } catch (err) {
         setError(
-          err.response?.data?.message || 
-          err.message || 
-          `Có lỗi xảy ra khi ${isCancel ? 'hủy' : 'xác nhận'} thanh toán`
+          getErrorMessage(err, `Có lỗi xảy ra khi ${isCancel ? 'hủy' : 'xác nhận'} thanh toán`)
         );
       } finally {
         setLoading(false);

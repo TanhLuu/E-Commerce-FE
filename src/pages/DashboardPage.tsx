@@ -7,6 +7,7 @@ import { DashboardLayout } from "../shared/components";
 import { orderApi } from "../features/order/api/orderApi";
 import { OrderStatus } from "../features/order/types/order";
 import type { OrderListItem } from "../features/order/types/order";
+import { notifyError } from "../shared/utils/notify";
 
 interface DashboardStats {
   totalOrders: number;
@@ -66,6 +67,7 @@ export default function DashboardPage() {
       // Get recent 5 orders
       setRecentOrders(orders.slice(0, 5));
     } catch (error) {
+      notifyError(error);
     } finally {
       setLoading(false);
     }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { decodeToken } from "../../../shared/utils/jwt";
+import { getErrorMessage } from "../../../shared/utils/errors";
 
 interface Props {
   onOpenRegister: () => void;
@@ -36,8 +37,8 @@ export default function LoginForm({
       } else {
         window.location.href = "/";
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.");
+    } catch (err) {
+      setError(getErrorMessage(err, "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin."));
     } finally {
       setLoading(false);
     }

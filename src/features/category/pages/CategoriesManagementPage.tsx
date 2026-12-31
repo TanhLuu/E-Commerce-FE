@@ -4,6 +4,8 @@ import { categoryApi } from '../api/categoryApi';
 import CategoryTable from '../../category/components/CategoryTable';
 import CategoryModal from '../../category/components/CategoryModal';
 import type { Category, CreateCategoryRequest } from '../types/category';
+import { getErrorMessage } from "../../../shared/utils/errors";
+import { notifyError } from "../../../shared/utils/notify";
 
 export default function CategoriesManagementPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -21,8 +23,8 @@ export default function CategoriesManagementPage() {
       setLoading(true);
       const data = await categoryApi.getAll();
       setCategories(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Không thể tải danh mục');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Không thể tải danh mục'));
     } finally {
       setLoading(false);
     }
@@ -44,7 +46,8 @@ export default function CategoriesManagementPage() {
     try {
       await categoryApi.toggleActive(id, isActive);
       await loadCategories();
-    } catch (err: any) {
+    } catch (error) {
+      notifyError(error);
     }
   };
 
@@ -52,7 +55,8 @@ export default function CategoriesManagementPage() {
     try {
       await categoryApi.delete(id);
       await loadCategories();
-    } catch (err: any) {
+    } catch (error) {
+      notifyError(error);
     }
   };
 

@@ -16,19 +16,21 @@ export default function RoleProtectedRoute({ allow, children }: Props) {
     return <Navigate to="/login" replace />;
   }
 
-  try {
-    const decoded = decodeToken(token);
+  const role = readRole(token);
 
-    // Sai role
-    if (!allow.includes(decoded.role)) {
-      return <Navigate to="/home" replace />;
-    }
-
-    // OK
-    return children;
-  } catch {
-    // Token lỗi
+  // Unreadable token
+  if (role === null) {
     localStorage.clear();
     return <Navigate to="/login" replace />;
   }
+
+  return allow.includes(role) ? children : <Navigate to="/home" replace />;
 }
+
+const readRole = (token: string): string | null => {
+  try {
+    return decodeToken(token).role;
+  } catch {
+    return null;
+  }
+};

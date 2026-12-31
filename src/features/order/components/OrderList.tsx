@@ -7,6 +7,7 @@ import {
   formatDate,
   getOrderStatusText,
 } from "../utils/orderHelpers";
+import { notifyError } from "../../../shared/utils/notify";
 
 interface OrderListProps {
   orders: OrderListItem[];
@@ -27,7 +28,9 @@ export default function OrderList({
     try {
       await orderApi.cancelOrder(orderId);
       onOrderCancelled?.();
-    } catch (error) {}
+    } catch (error) {
+      notifyError(error);
+    }
   };
 
   return (

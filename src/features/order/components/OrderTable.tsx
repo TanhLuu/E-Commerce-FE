@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { orderApi } from "../api/orderApi";
 import { OrderStatus, type OrderListItem } from "../types/order";
 import { getOrderStatusText, getOrderStatusColor, formatPrice, formatDate } from "../utils/orderHelpers";
+import { notifyError } from "../../../shared/utils/notify";
 
 interface OrderTableProps {
   orders: OrderListItem[];
@@ -35,6 +36,7 @@ export default function OrderTable({ orders, onOrderUpdated }: OrderTableProps) 
       await orderApi.updateOrderStatus(orderId, nextStatus);
       onOrderUpdated?.();
     } catch (error) {
+      notifyError(error);
     }
   };
 
@@ -53,6 +55,7 @@ export default function OrderTable({ orders, onOrderUpdated }: OrderTableProps) 
       await orderApi.cancelOrderByAdmin(orderId);
       onOrderUpdated?.();
     } catch (error) {
+      notifyError(error);
     }
   };
 

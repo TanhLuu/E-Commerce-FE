@@ -33,5 +33,5 @@ export function useCountdownRedirect({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [enabled, initialCount, redirectPath, navigate]);
+  }, [enabled, initialCount, redirectPath, onCountdownChange, navigate]);
 }

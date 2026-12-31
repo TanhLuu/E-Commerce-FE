@@ -6,6 +6,8 @@ import { categoryApi } from "../../category/api/categoryApi";
 import { productApi } from "../api/productApi";
 import { formatDateTime } from "../../../shared/utils/format";
 import type { Category } from "../../category/types/category";
+import { getErrorMessage } from "../../../shared/utils/errors";
+import { notifyError } from "../../../shared/utils/notify";
 
 interface ProductModalProps {
   isOpen: boolean;
@@ -43,9 +45,7 @@ export default function ProductModal({ isOpen, onClose, onSubmit, product }: Pro
     let ignore = false;
     async function fillDetail() {
       if (product) {
-        let desc = (product as any).description;
-        let created = (product as any).createdAt;
-        let updated = (product as any).updatedAt;
+        const { description: desc, createdAt: created, updatedAt: updated } = product;
         // Nếu thiếu thông tin, fetch chi tiết
         if (!desc || !created || !updated) {
           try {
@@ -62,7 +62,9 @@ export default function ProductModal({ isOpen, onClose, onSubmit, product }: Pro
               setUpdatedAt(detail.updatedAt || "");
             }
             return;
-          } catch {}
+          } catch (error) {
+            notifyError(error);
+          }
         }
         setFormData({
           name: product.name,
@@ -103,8 +105,8 @@ export default function ProductModal({ isOpen, onClose, onSubmit, product }: Pro
     try {
       await onSubmit(formData);
       onClose();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Có lỗi xảy ra");
+    } catch (err) {
+      setError(getErrorMessage(err, "Có lỗi xảy ra"));
     } finally {
       setLoading(false);
     }

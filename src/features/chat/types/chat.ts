@@ -90,3 +90,12 @@ export interface CloseConversationResponse {
   conversationId: string;
   closedAt: string;
 }
+
+// Events pushed by the chat hub
+export interface ConversationEvent {
+  conversationId: string;
+}
+
+export interface ConversationAssignedEvent extends ConversationEvent {
+  staffId: string;
+}

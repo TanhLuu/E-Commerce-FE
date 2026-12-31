@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { orderApi } from "../api/orderApi";
+import { notifyError } from "../../../shared/utils/notify";
 import type { OrderListItem, OrderStatus } from "../types/order";
 
 interface UseOrdersOptions {
@@ -18,7 +19,8 @@ export function useOrders(options: UseOrdersOptions = {}) {
     ? orders 
     : orders.filter(order => order.status === filteredStatus);
 
-  const fetchOrders = async () => {
+
+  const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
       const data = isAdmin 
@@ -26,15 +28,15 @@ export function useOrders(options: UseOrdersOptions = {}) {
         : await orderApi.getMyOrders();
       setOrders(data);
     } catch (error) {
-      throw error;
+      notifyError(error, "Không thể tải danh sách đơn hàng.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [isAdmin]);
 
   useEffect(() => {
     fetchOrders();
-  }, [isAdmin]);
+  }, [fetchOrders]);
 
   return {
     orders,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Category, CreateCategoryRequest } from '../types/category';
+import { getErrorMessage } from "../../../shared/utils/errors";
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -33,8 +34,8 @@ export default function CategoryModal({ isOpen, onClose, onSubmit, category }: C
     try {
       await onSubmit(formData);
       onClose();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Có lỗi xảy ra');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Có lỗi xảy ra'));
     } finally {
       setLoading(false);
     }

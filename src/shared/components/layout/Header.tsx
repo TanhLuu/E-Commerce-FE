@@ -1,8 +1,8 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MagnifyingGlassIcon, ShoppingCartIcon, UserCircleIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { cartApi } from "../../../features/cart/api/cartApi";
-import { decodeToken } from "../../utils/jwt";
+import { getEmailFromPayload, decodeToken } from "../../utils/jwt";
 import { useAuth } from "../../../features/auth/hooks/useAuth";
 import ChangePasswordModal from "../../../features/auth/components/ChangePasswordModal";
 import UpdateProfileModal from "../../../features/user/components/UpdateProfileModal.tsx";
@@ -23,15 +23,25 @@ export default function Header({ onSearch }: HeaderProps) {
   const token = localStorage.getItem("accessToken");
   const user = token ? decodeToken(token) : null;
   const customerId = user?.sub;
-  const role = user?.role
-    || user?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"]
-    || null;
+  const role = user?.role ?? null;
+
+  const fetchCartCount = useCallback(
+    () =>
+      cartApi
+        .getCart()
+        .then((cart) => setCartCount(cart.items.length))
+        .catch((error) => {
+          // The badge is only a hint; a missing count must not interrupt the page.
+          console.error("Failed to load the cart count:", error);
+        }),
+    []
+  );
 
   useEffect(() => {
     if (customerId && role === "Customer") {
       fetchCartCount();
     }
-  }, [customerId, role]);
+  }, [customerId, role, fetchCartCount]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -53,15 +63,7 @@ export default function Header({ onSearch }: HeaderProps) {
       document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("cartUpdated", handleCartUpdated);
     };
-  }, [customerId, role]);
-
-  const fetchCartCount = async () => {
-    try {
-      const cart = await cartApi.getCart();
-      setCartCount(cart.items.length);
-    } catch (error) {
-    }
-  };
+  }, [customerId, role, fetchCartCount]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +96,7 @@ export default function Header({ onSearch }: HeaderProps) {
 
   const getUserDisplayName = () => {
     if (!user) return "";
-    const email = user["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"] || user.email || "";
+    const email = getEmailFromPayload(user);
     return email.split("@")[0];
   };
 

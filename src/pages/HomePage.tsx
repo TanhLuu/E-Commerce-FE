@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { categoryApi } from "../features/category/api/categoryApi";
 import type { ProductCustomerList } from "../features/product/types/product";
 import type { Category } from "../features/category/types/category";
@@ -6,10 +6,10 @@ import Header from "../shared/components/layout/Header";
 import Footer from "../shared/components/layout/Footer";
 import ProductCard from "../features/product/components/ProductCard";
 import axiosClient from "../shared/api/axiosClient";
+import { notifyError } from "../shared/utils/notify";
 
 export default function HomePage() {
   const [products, setProducts] = useState<ProductCustomerList[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<ProductCustomerList[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -19,29 +19,25 @@ export default function HomePage() {
     fetchData();
   }, []);
 
-  useEffect(() => {
-    filterProducts();
-  }, [selectedCategory, searchQuery, products]);
-
   const fetchData = async () => {
     try {
       setLoading(true);
       // Fetch active products for public
       const productsRes = await axiosClient.get<ProductCustomerList[]>("/products");
       setProducts(productsRes.data);
-      setFilteredProducts(productsRes.data);
       
       // Fetch active categories
       const categoriesRes = await categoryApi.getActive();
       setCategories(categoriesRes);
     } catch (error) {
+      notifyError(error);
     } finally {
       setLoading(false);
     }
   };
 
-  const filterProducts = () => {
-    let filtered = [...products];
+  const filteredProducts = useMemo(() => {
+    let filtered = products;
 
     // Filter by category
     if (selectedCategory) {
@@ -57,8 +53,8 @@ export default function HomePage() {
       );
     }
 
-    setFilteredProducts(filtered);
-  };
+    return filtered;
+  }, [selectedCategory, searchQuery, products]);
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);

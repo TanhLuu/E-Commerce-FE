@@ -1,4 +1,4 @@
-﻿// src/features/chat/components/ChatWindow.tsx
+// src/features/chat/components/ChatWindow.tsx
 import { useState, useEffect, useRef, useCallback } from "react";
 import { PaperAirplaneIcon, XMarkIcon, XCircleIcon, CheckIcon } from "@heroicons/react/24/solid";
 import { useChat } from "../hooks/useChat";

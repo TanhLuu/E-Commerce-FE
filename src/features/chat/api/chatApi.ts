@@ -46,7 +46,7 @@ export const chatApi = {
     try {
       const response = await axiosAuth.get<MyConversationResponse | null>("/chat/my-conversation");
       return response.data;
-    } catch (error) {
+    } catch {
       return null;
     }
   },

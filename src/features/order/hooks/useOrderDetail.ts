@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { orderApi } from "../api/orderApi";
 import { OrderStatus, type OrderDetail, type AdminOrderDetail } from "../types/order";
 import { getOrderStatusText } from "../utils/orderHelpers";
+import { notifyError } from "../../../shared/utils/notify";
 
 interface UseOrderDetailOptions {
   orderId?: string;
@@ -15,7 +16,8 @@ export function useOrderDetail(options: UseOrderDetailOptions = {}) {
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
-  const fetchOrderDetail = async () => {
+
+  const fetchOrderDetail = useCallback(async () => {
     if (!orderId) return;
     
     try {
@@ -25,17 +27,17 @@ export function useOrderDetail(options: UseOrderDetailOptions = {}) {
         : await orderApi.getOrderDetail(orderId);
       setOrder(data);
     } catch (error) {
-      throw error;
+      notifyError(error, "Không thể tải đơn hàng.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [orderId, isAdmin]);
 
   useEffect(() => {
     if (orderId) {
       fetchOrderDetail();
     }
-  }, [orderId, isAdmin]);
+  }, [orderId, fetchOrderDetail]);
 
   const completeOrder = async () => {
     if (!order || !orderId) return;
@@ -48,7 +50,7 @@ export function useOrderDetail(options: UseOrderDetailOptions = {}) {
       await orderApi.completeOrder(orderId);
       await fetchOrderDetail();
     } catch (error) {
-      throw error;
+      notifyError(error);
     }
   };
 
@@ -65,7 +67,7 @@ export function useOrderDetail(options: UseOrderDetailOptions = {}) {
       await orderApi.cancelOrder(orderId);
       await fetchOrderDetail();
     } catch (error) {
-      throw error;
+      notifyError(error);
     }
   };
 
@@ -87,7 +89,7 @@ export function useOrderDetail(options: UseOrderDetailOptions = {}) {
       await orderApi.cancelOrderByAdmin(orderId);
       await fetchOrderDetail();
     } catch (error) {
-      throw error;
+      notifyError(error);
     } finally {
       setUpdatingStatus(false);
     }
@@ -104,7 +106,7 @@ export function useOrderDetail(options: UseOrderDetailOptions = {}) {
       await orderApi.updateOrderStatus(orderId, newStatus);
       await fetchOrderDetail();
     } catch (error) {
-      throw error;
+      notifyError(error);
     } finally {
       setUpdatingStatus(false);
     }

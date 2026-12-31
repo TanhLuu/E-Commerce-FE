@@ -1,5 +1,5 @@
 // src/features/product/pages/ProductDetailPage.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ShoppingCartIcon } from "@heroicons/react/24/outline";
 import Header from "../../../shared/components/layout/Header";
@@ -10,6 +10,7 @@ import { decodeToken } from "../../../shared/utils/jwt";
 import { useProductImages } from "../hooks/useProductImages";
 import type { ProductCustomerList } from "../types/product";
 import ProductReviews from "../../review/components/ProductReviews";
+import { notifyError } from "../../../shared/utils/notify";
 
 export default function ProductDetailPage() {
   const { productId } = useParams<{ productId: string }>();
@@ -18,32 +19,30 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [addingToCart, setAddingToCart] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [selectedImage, setSelectedImage] = useState<string>("");
+  const [chosenImage, setSelectedImage] = useState<string>("");
 
   const { images, getPrimaryImageUrl, loading: imagesLoading } = useProductImages(productId || "");
+  const selectedImage = chosenImage || (images.length > 0 ? getPrimaryImageUrl() : "");
 
-  useEffect(() => {
-    if (productId) {
-      fetchProduct();
-    }
-  }, [productId]);
-
-  useEffect(() => {
-    if (images.length > 0 && !selectedImage) {
-      setSelectedImage(getPrimaryImageUrl());
-    }
-  }, [images, selectedImage]);
-
-  const fetchProduct = async () => {
+  const fetchProduct = useCallback(async () => {
     try {
       setLoading(true);
       const data = await productApi.getById(productId!);
       setProduct(data);
     } catch (error) {
+      notifyError(error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    if (productId) {
+      fetchProduct();
+    }
+  }, [productId, fetchProduct]);
+
+
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("vi-VN", {
@@ -70,12 +69,12 @@ export default function ProductDetailPage() {
     try {
       setAddingToCart(true);
       await cartApi.addToCart({
-        customerId,
         productId: productId!,
         quantity,
       });
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (error) {
+      notifyError(error);
     } finally {
       setAddingToCart(false);
     }

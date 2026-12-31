@@ -2,7 +2,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { chatApi } from "../api/chatApi";
 import { chatSignalRService } from "../services/chatSignalRService";
-import type { Message, ViewStaffConversationResponse } from "../types/chat";
+import { getErrorMessage } from "../../../shared/utils/errors";
+import type { ViewStaffConversationResponse } from "../types/chat";
 
 export const useChatManagement = () => {
   const [conversations, setConversations] = useState<ViewStaffConversationResponse[]>([]);
@@ -34,14 +35,14 @@ export const useChatManagement = () => {
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
       setConversations(allConversations);
-    } catch (err: any) {
-      setError(err.message || "Failed to load conversations");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to load conversations"));
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // ===== Load inbox + connect SignalR + listen events (GIỮ NGUYÊN LOGIC CŨ) =====
+  // ===== Load inbox + connect SignalR + listen events =====
   useEffect(() => {
     loadConversations();
 
@@ -55,38 +56,19 @@ export const useChatManagement = () => {
 
     connectSignalR();
 
-    const handleReceiveMessage = (_message: Message) => {
-      loadConversations();
-    };
-
-    const handleConversationAssigned = (_data: {
-      conversationId: string;
-      staffId: string;
-    }) => {
-      loadConversations();
-    };
-
-    const handleConversationClosed = (_data: any) => {
-      console.log("🔒 Conversation closed in management panel, refreshing...");
-      loadConversations();
-    };
-
-    chatSignalRService.on("ReceiveMessage", handleReceiveMessage);
-    chatSignalRService.on("ConversationAssigned", handleConversationAssigned);
-    chatSignalRService.on("ConversationClosed", handleConversationClosed);
+    chatSignalRService.on("ReceiveMessage", loadConversations);
+    chatSignalRService.on("ConversationAssigned", loadConversations);
+    chatSignalRService.on("ConversationClosed", loadConversations);
 
     return () => {
-      chatSignalRService.off("ReceiveMessage", handleReceiveMessage);
-      chatSignalRService.off("ConversationAssigned", handleConversationAssigned);
-      chatSignalRService.off("ConversationClosed", handleConversationClosed);
+      chatSignalRService.off("ReceiveMessage", loadConversations);
+      chatSignalRService.off("ConversationAssigned", loadConversations);
+      chatSignalRService.off("ConversationClosed", loadConversations);
     };
   }, [loadConversations]);
 
-  // ===== ✅ BỔ SUNG DUY NHẤT: ADMIN / STAFF JOIN CONVERSATION GROUP =====
-  // ❗ Không thay đổi logic cũ – chỉ join group để nhận realtime
+  // Staff join the group of each conversation to receive its messages.
   useEffect(() => {
-    if (!chatSignalRService.isConnected()) return;
-
     conversations.forEach((conv) => {
       chatSignalRService.joinConversation(conv.conversationId);
     });

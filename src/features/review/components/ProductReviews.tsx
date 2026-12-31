@@ -1,4 +1,4 @@
-﻿import { format } from "../../../shared/utils/format";
+import { format } from "../../../shared/utils/format";
 import { useProductReviews } from "../hooks/useProductReviews";
 import { ReviewStarsDisplay } from "./ReviewStars";
 

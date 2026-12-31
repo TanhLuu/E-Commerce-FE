@@ -4,6 +4,7 @@ import type { User } from "../types/user";
 import { formatDateTime } from "../../../shared/utils/format";
 import CreateUserModal from "../components/CreateUserModal";
 import DashboardLayout from "../../../shared/components/layout/DashboardLayout";
+import { notifyError } from "../../../shared/utils/notify";
 
 export default function UsersManagementPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -20,6 +21,7 @@ export default function UsersManagementPage() {
       const data = await userApi.getAllUsers();
       setUsers(data);
     } catch (error) {
+      notifyError(error);
     } finally {
       setLoading(false);
     }
@@ -34,6 +36,7 @@ export default function UsersManagementPage() {
       await userApi.toggleActive(userId, isActive);
       await fetchUsers();
     } catch (error) {
+      notifyError(error);
     }
   };
 

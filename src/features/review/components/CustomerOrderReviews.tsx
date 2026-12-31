@@ -1,4 +1,5 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { getErrorMessage } from "../../../shared/utils/errors";
 import type { AdminOrderDetail, OrderDetail, OrderItem, OrderStatus } from "../../order/types/order";
 import { OrderStatus as OrderStatusEnum } from "../../order/types/order";
 import { formatPrice } from "../../order/utils/orderHelpers";
@@ -75,10 +76,9 @@ export default function CustomerOrderReviews({ order }: CustomerOrderReviewsProp
       const r = await reviewApi.getMyReviewByOrderItem(itemId);
       setReviewForId(itemId, r);
       closeModal();
-    } catch (e: any) {
+    } catch (e) {
       console.error("Failed to create review:", e);
-      const msg = e?.response?.data?.message || e?.response?.data || "Tạo đánh giá thất bại. Vui lòng thử lại.";
-      setSubmitError(typeof msg === "string" ? msg : "Tạo đánh giá thất bại. Vui lòng thử lại.");
+      setSubmitError(getErrorMessage(e, "Tạo đánh giá thất bại. Vui lòng thử lại."));
     } finally {
       setSubmitting(false);
     }

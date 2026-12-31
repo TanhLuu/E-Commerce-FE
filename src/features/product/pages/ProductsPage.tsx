@@ -2,10 +2,11 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/hooks/useAuth";
-import { decodeToken } from "../../../shared/utils/jwt";
+import { getEmailFromPayload, decodeToken } from "../../../shared/utils/jwt";
 import { productApi } from "../api/productApi";
 import ProductCard from "../components/ProductCard";
 import type { ProductCustomerList } from "../types/product";
+import { getErrorMessage } from "../../../shared/utils/errors";
 
 export default function ProductsPage() {
   const { logout } = useAuth();
@@ -26,8 +27,8 @@ export default function ProductsPage() {
       setLoading(true);
       const data = await productApi.getAll();
       setProducts(data as ProductCustomerList[]);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Không thể tải sản phẩm");
+    } catch (err) {
+      setError(getErrorMessage(err, "Không thể tải sản phẩm"));
     } finally {
       setLoading(false);
     }
@@ -50,7 +51,7 @@ export default function ProductsPage() {
           {user ? (
             <div className="flex items-center gap-4">
               <span className="text-slate-900">
-                Xin chào, <span className="font-semibold">{user["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"] || "User"}</span>
+                Xin chào, <span className="font-semibold">{getEmailFromPayload(user) || "User"}</span>
               </span>
               {(user.role === "Admin" || user.role === "Staff") && (
                 <Link

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { cartApi } from "../api/cartApi";
+import { notifyError } from "../../../shared/utils/notify";
 import type { Cart } from "../types/cart";
 
 export const useCart = (customerId: string | undefined) => {
@@ -15,7 +16,7 @@ export const useCart = (customerId: string | undefined) => {
       setError(null);
       const data = await cartApi.getCart();
       setCart(data);
-    } catch (err) {
+    } catch {
       setError("Không thể tải giỏ hàng");
     } finally {
       setLoading(false);
@@ -31,13 +32,12 @@ export const useCart = (customerId: string | undefined) => {
     
     try {
       await cartApi.updateCartItem({
-        customerId,
         cartItemId,
         quantity: newQuantity,
       });
       await fetchCart();
-    } catch (err) {
-      setError("Không thể cập nhật số lượng");
+    } catch (error) {
+      notifyError(error, "Không thể cập nhật số lượng");
     }
   }, [customerId, fetchCart]);
 
@@ -45,7 +45,7 @@ export const useCart = (customerId: string | undefined) => {
     try {
       await cartApi.removeCartItem(cartItemId);
       await fetchCart();
-    } catch (err) {
+    } catch {
       setError("Không thể xóa sản phẩm");
     }
   }, [fetchCart]);
@@ -54,7 +54,7 @@ export const useCart = (customerId: string | undefined) => {
     try {
       await cartApi.updateCartItemSelection(cartItemId, isSelected);
       await fetchCart();
-    } catch (err) {
+    } catch {
       setError("Không thể chọn sản phẩm");
     }
   }, [fetchCart]);

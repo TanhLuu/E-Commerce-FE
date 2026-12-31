@@ -6,6 +6,7 @@ import { decodeToken } from "../../../shared/utils/jwt";
 import type { ProductCustomerList } from "../types/product";
 import { useState } from "react";
 import { useProductImages } from "../hooks/useProductImages";
+import { notifyError } from "../../../shared/utils/notify";
 
 interface ProductCardProps {
   product: ProductCustomerList;
@@ -44,13 +45,13 @@ export default function ProductCard({ product }: ProductCardProps) {
     try {
       setAddingToCart(true);
       await cartApi.addToCart({
-        customerId,
         productId: product.id,
         quantity: 1,
       });
       // Dispatch event để cập nhật cart count
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (error) {
+      notifyError(error);
     } finally {
       setAddingToCart(false);
     }

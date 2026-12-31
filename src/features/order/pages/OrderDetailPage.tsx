@@ -13,7 +13,7 @@ export default function OrderDetailPage() {
   const location = useLocation();
   const navigate = useNavigate();
   
-  const fromPath = (location.state as any)?.from || null;
+  const fromPath = (location.state as { from?: string } | null)?.from || null;
   
   // Detect user role from localStorage token
   const token = localStorage.getItem("accessToken");

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { paymentApi } from "../api/paymentApi";
 import type { PaymentListItem } from "../types/payment";
+import { getErrorMessage } from "../../../shared/utils/errors";
 
 export function usePayments() {
   const [payments, setPayments] = useState<PaymentListItem[]>([]);
@@ -13,8 +14,8 @@ export function usePayments() {
       setError(null);
       const data = await paymentApi.getMyPayments();
       setPayments(data);
-    } catch (err: any) {
-      setError(err.message || "Không thể tải danh sách thanh toán");
+    } catch (err) {
+      setError(getErrorMessage(err, "Không thể tải danh sách thanh toán"));
     } finally {
       setLoading(false);
     }

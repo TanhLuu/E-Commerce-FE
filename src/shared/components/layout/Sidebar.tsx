@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../../features/auth/hooks/useAuth";
-import { decodeToken } from "../../utils/jwt";
+import { decodeToken, getEmailFromPayload } from "../../utils/jwt";
 import {
   PresentationChartBarIcon,
   ShoppingBagIcon,
@@ -48,14 +48,6 @@ const Sidebar = () => {
       }
     }
   };
-  // Đảm bảo khi component mount lại (chuyển route), state đồng bộ với localStorage
-  useEffect(() => {
-    const saved = localStorage.getItem("sidebarOpenAccordion");
-    if (saved && Number(saved) !== openAccordion) {
-      setOpenAccordion(Number(saved));
-    }
-  }, []);
-
   // Track SignalR connection status for online indicator
   useEffect(() => {
     const checkConnection = () => {
@@ -105,7 +97,7 @@ const Sidebar = () => {
           {user && (
             <div className="mt-3">
               <p className="text-xs text-slate-600">Chào mừng trở lại</p>
-              <p className="text-sm font-semibold text-slate-900 truncate">{user.email || user.username}</p>
+              <p className="text-sm font-semibold text-slate-900 truncate">{getEmailFromPayload(user)}</p>
               <span className="inline-block mt-1 px-2 py-1 bg-gradient-to-r from-blue-600 to-blue-500 text-white text-xs rounded-full">{role || "Khách"}</span>
             </div>
           )}

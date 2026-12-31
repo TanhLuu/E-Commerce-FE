@@ -1,5 +1,4 @@
 // src/features/auth/pages/LoginPage.tsx
-import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import LoginForm from "../components/LoginForm";
 import RegisterForm from "../components/RegisterForm";
@@ -10,15 +9,11 @@ import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 type AuthView = "login" | "register" | "forgot";
 
 export default function LoginPage() {
-  const [searchParams] = useSearchParams();
-  const mode = searchParams.get("mode") as AuthView | null;
-  const [view, setView] = useState<AuthView>(mode || "login");
-
-  useEffect(() => {
-    if (mode && ["login", "register", "forgot"].includes(mode)) {
-      setView(mode);
-    }
-  }, [mode]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mode = searchParams.get("mode");
+  const view: AuthView = mode === "register" || mode === "forgot" ? mode : "login";
+  const setView = (next: AuthView) =>
+    setSearchParams(next === "login" ? {} : { mode: next }, { replace: true });
 
   return (
       <div

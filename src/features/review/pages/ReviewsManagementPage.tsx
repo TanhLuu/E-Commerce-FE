@@ -1,4 +1,5 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { getErrorMessage } from "../../../shared/utils/errors";
 import { DashboardLayout } from "../../../shared/components";
 import { format } from "../../../shared/utils/format";
 import type { ReviewResponse } from "../types/review";
@@ -61,10 +62,9 @@ export default function ReviewsManagementPage() {
 
       await refetch();
       closeReplyModal();
-    } catch (e: any) {
+    } catch (e) {
       console.error("Failed to save reply:", e);
-      const msg = e?.response?.data?.message || e?.response?.data || "Lưu phản hồi thất bại. Vui lòng thử lại.";
-      setReplyError(typeof msg === "string" ? msg : "Lưu phản hồi thất bại. Vui lòng thử lại.");
+      setReplyError(getErrorMessage(e, "Lưu phản hồi thất bại. Vui lòng thử lại."));
     } finally {
       setSavingReply(false);
     }

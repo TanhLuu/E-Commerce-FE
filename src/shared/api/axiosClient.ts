@@ -1,8 +1,9 @@
 // src/shared/api/axiosClient.ts
 import axios from "axios";
+import { API_CONFIG } from "../config/api";
 
 const axiosClient = axios.create({
-  baseURL: "https://localhost:7019/api",
+  baseURL: API_CONFIG.API_URL,
   headers: {
     "Content-Type": "application/json",
   },

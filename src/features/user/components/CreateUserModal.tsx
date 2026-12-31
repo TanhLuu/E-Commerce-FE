@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { userApi } from "../api/userApi";
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import { notifyError } from "../../../shared/utils/notify";
 
 interface Props {
   isOpen: boolean;
@@ -26,7 +27,8 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: Props) {
       setEmail("");
       setFullName("");
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
+      notifyError(error);
     } finally {
       setLoading(false);
     }

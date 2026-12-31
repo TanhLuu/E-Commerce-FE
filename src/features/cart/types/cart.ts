@@ -15,29 +15,12 @@ export interface Cart {
 }
 
 export interface AddToCartRequest {
-  customerId: string;
   productId: string;
   quantity: number;
 }
 
 export interface UpdateCartItemRequest {
-  customerId: string;
   cartItemId: string;
   quantity: number;
 }
 
-export interface UpdateCartItemSelectionRequest {
-  customerId: string;
-  cartItemId: string;
-  isSelected: boolean;
-}
-
-export interface RemoveCartItemRequest {
-  customerId: string;
-  cartItemId: string;
-}
-
-export interface RemoveCartItemRequest {
-  customerId: string;
-  cartItemId: string;
-}

@@ -5,6 +5,8 @@ import { productApi } from "../api/productApi";
 import ProductTable from "../components/ProductTable";
 import ProductModal from "../components/ProductModal";
 import type { ProductAdminList, CreateProductRequest } from "../types/product";
+import { getErrorMessage } from "../../../shared/utils/errors";
+import { notifyError } from "../../../shared/utils/notify";
 
 export default function ProductsManagementPage() {
   const [products, setProducts] = useState<ProductAdminList[]>([]);
@@ -22,8 +24,8 @@ export default function ProductsManagementPage() {
       setLoading(true);
       const data = await productApi.getAllAdmin();
       setProducts(data as ProductAdminList[]);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Không thể tải danh sách sản phẩm");
+    } catch (err) {
+      setError(getErrorMessage(err, "Không thể tải danh sách sản phẩm"));
     } finally {
       setLoading(false);
     }
@@ -45,7 +47,8 @@ export default function ProductsManagementPage() {
     try {
       await productApi.toggleActive(id, isActive);
       await loadProducts();
-    } catch (err: any) {
+    } catch (error) {
+      notifyError(error);
     }
   };
 
@@ -53,7 +56,8 @@ export default function ProductsManagementPage() {
     try {
       await productApi.delete(id);
       await loadProducts();
-    } catch (err: any) {
+    } catch (error) {
+      notifyError(error);
     }
   };
 

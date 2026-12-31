@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { chatApi } from "../api/chatApi";
 import { chatSignalRService } from "../services/chatSignalRService";
-import type { ViewMessageResponse, ViewStaffConversationResponse } from "../types/chat";
+import type { ConversationEvent, ViewMessageResponse, ViewStaffConversationResponse } from "../types/chat";
 import { format } from "../../../shared/utils/format";
 import { ArrowLeftIcon, PaperAirplaneIcon, XCircleIcon, CheckIcon } from "@heroicons/react/24/outline";
 import { decodeToken } from "../../../shared/utils/jwt";
@@ -80,8 +80,6 @@ const ConversationDetailView = ({ conversation, onBack, onRefresh }: Conversatio
         // Mark conversation as read when opening
         try {
           await chatApi.markConversationRead(conversation.conversationId);
-          // Also notify via SignalR
-          await chatSignalRService.markConversationRead(conversation.conversationId);
         } catch (error) {
           console.error("Failed to mark as read:", error);
         }
@@ -113,8 +111,8 @@ const ConversationDetailView = ({ conversation, onBack, onRefresh }: Conversatio
       }
     };
 
-    const handleMessagesRead = (payload: any) => {
-      if (payload.conversationId === conversation.conversationId || payload.ConversationId === conversation.conversationId) {
+    const handleMessagesRead = (event: ConversationEvent) => {
+      if (event.conversationId === conversation.conversationId) {
         // Mark all messages as read
         setMessages((prev) =>
           prev.map((msg) => ({ ...msg, isRead: true }))
@@ -122,10 +120,8 @@ const ConversationDetailView = ({ conversation, onBack, onRefresh }: Conversatio
       }
     };
 
-    const handleConversationClosed = (payload: any) => {
-      const closedConvId = payload.conversationId || payload.ConversationId;
-      if (closedConvId === conversation.conversationId) {
-        console.log("🔒 Conversation closed by:", payload.role);
+    const handleConversationClosed = (event: ConversationEvent) => {
+      if (event.conversationId === conversation.conversationId) {
         setConversationStatus("Closed");
         
         // Refresh conversation list if available
@@ -144,7 +140,7 @@ const ConversationDetailView = ({ conversation, onBack, onRefresh }: Conversatio
       chatSignalRService.off("MessagesRead", handleMessagesRead);
       chatSignalRService.off("ConversationClosed", handleConversationClosed);
     };
-  }, [conversation.conversationId]);
+  }, [conversation.conversationId, onRefresh]);
 
   // Auto scroll to bottom
   useEffect(() => {

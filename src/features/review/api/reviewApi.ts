@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import axiosClient from "../../../shared/api/axiosClient";
 import axiosAuth from "../../../shared/api/axiosAuth";
 import type { ReviewResponse } from "../types/review";
@@ -19,8 +20,8 @@ export const reviewApi = {
     try {
       const res = await axiosAuth.get<ReviewResponse>(`/reviews/my/order-item/${orderItemId}`);
       return res.data;
-    } catch (err: any) {
-      if (err?.response?.status === 404) return null;
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 404) return null;
       throw err;
     }
   },

@@ -15,10 +15,13 @@ export interface Product {
 export interface ProductAdminList {
   id: string;
   name: string;
+  description?: string;
   price: number;
   stock: number;
   categoryName: string;
   isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ProductCustomerList {

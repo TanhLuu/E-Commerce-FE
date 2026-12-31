@@ -3,6 +3,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { orderApi } from "../api/orderApi";
 import { paymentApi } from "../../payment/api/paymentApi";
 import type { CheckoutRequest, PaymentMethod } from "../types/order";
+import { getErrorMessage } from "../../../shared/utils/errors";
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -57,10 +58,9 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, selectedTota
           onSuccess();
 
           onClose();
-        } catch (paymentError: any) {
+        } catch (paymentError) {
           setError(
-            paymentError?.response?.data?.message ||
-            "Tạo thanh toán PayOS thất bại. Vui lòng thử lại."
+            getErrorMessage(paymentError, "Tạo thanh toán PayOS thất bại. Vui lòng thử lại.")
           );
         }
       } else {
@@ -71,10 +71,9 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, selectedTota
         onSuccess();
         onClose();
       }
-    } catch (error: any) {
+    } catch (error) {
       setError(
-        error?.response?.data?.message ||
-        "Đặt hàng thất bại. Vui lòng thử lại."
+        getErrorMessage(error, "Đặt hàng thất bại. Vui lòng thử lại.")
       );
     } finally {
       setLoading(false);

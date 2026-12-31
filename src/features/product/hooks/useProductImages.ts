@@ -1,5 +1,5 @@
 // src/features/product/hooks/useProductImages.ts
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { productImageApi } from "../api/productImageApi";
 import type { ProductImage } from "../types/productImage";
 
@@ -8,22 +8,23 @@ export const useProductImages = (productId: string) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchImages();
-  }, [productId]);
-
-  const fetchImages = async () => {
+  const fetchImages = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const data = await productImageApi.getByProductId(productId);
       setImages(data);
-    } catch (err) {
+    } catch {
       setError("Không thể tải hình ảnh");
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    fetchImages();
+  }, [fetchImages]);
+
 
   const getPrimaryImage = (): ProductImage | undefined => {
     return images.find((img) => img.isPrimary);

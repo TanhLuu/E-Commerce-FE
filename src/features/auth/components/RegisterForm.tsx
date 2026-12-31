@@ -1,6 +1,7 @@
 // src/features/auth/components/RegisterForm.tsx
 import { useState } from "react";
 import { userApi } from "../../user/api/userApi";
+import { getErrorMessage } from "../../../shared/utils/errors";
 
 interface Props {
   onSwitchToLogin: () => void;
@@ -26,8 +27,8 @@ export default function RegisterForm({ onSwitchToLogin }: Props) {
       setMessage("Tạo tài khoản thành công! Vui lòng kiểm tra email để kích hoạt tài khoản.");
       setEmail("");
       setFullName("");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Đăng ký thất bại. Vui lòng thử lại.");
+    } catch (err) {
+      setError(getErrorMessage(err, "Đăng ký thất bại. Vui lòng thử lại."));
     } finally {
       setLoading(false);
     }

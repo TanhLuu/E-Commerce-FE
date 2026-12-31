@@ -1,9 +1,10 @@
 // src/features/product/pages/ProductImagesPage.tsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "../../../shared/components";
 import ProductImageManager from "../components/ProductImageManager";
 import axiosAuth from "../../../shared/api/axiosAuth";
+import { notifyError } from "../../../shared/utils/notify";
 
 export default function ProductImagesPage() {
   const { productId } = useParams<{ productId: string }>();
@@ -11,22 +12,24 @@ export default function ProductImagesPage() {
   const [productName, setProductName] = useState("");
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (productId) {
-      fetchProductInfo();
-    }
-  }, [productId]);
-
-  const fetchProductInfo = async () => {
+  const fetchProductInfo = useCallback(async () => {
     try {
       setLoading(true);
       const response = await axiosAuth.get(`/products/${productId}`);
       setProductName(response.data.name);
     } catch (error) {
+      notifyError(error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    if (productId) {
+      fetchProductInfo();
+    }
+  }, [productId, fetchProductInfo]);
+
 
   if (!productId) {
     return (

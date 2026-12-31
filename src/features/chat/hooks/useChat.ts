@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { chatApi } from "../api/chatApi";
 import { chatSignalRService } from "../services/chatSignalRService";
-import type { ViewMessageResponse, ViewConversationHistoryResponse } from "../types/chat";
+import type { ConversationEvent, ViewMessageResponse, ViewConversationHistoryResponse } from "../types/chat";
 import { decodeToken } from "../../../shared/utils/jwt";
 
 export const useChat = () => {
@@ -32,12 +32,13 @@ export const useChat = () => {
 
     connectSignalR();
 
+    const joinedConversations = hasJoinedConversations.current;
     return () => {
       // Cleanup: leave all conversations khi unmount
-      hasJoinedConversations.current.forEach((convId) => {
+      joinedConversations.forEach((convId) => {
         chatSignalRService.leaveConversation(convId);
       });
-      hasJoinedConversations.current.clear();
+      joinedConversations.clear();
     };
   }, []);
 
@@ -69,7 +70,6 @@ export const useChat = () => {
               // Mark each conversation as read when customer opens chatbox
               try {
                 await chatApi.markConversationRead(conv.conversationId);
-                await chatSignalRService.markConversationRead(conv.conversationId);
               } catch (error) {
                 console.error(`Failed to mark conversation ${conv.conversationId} as read:`, error);
               }
@@ -88,13 +88,11 @@ export const useChat = () => {
     };
 
     loadChatHistory();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Chỉ load 1 lần khi component mount
 
   // Lắng nghe message mới từ SignalR
   useEffect(() => {
     const handleReceiveMessage = (message: ViewMessageResponse) => {
-      console.log("📩 Customer received message:", message);
       
       setMessages((prev) => {
         // Tránh duplicate
@@ -119,8 +117,7 @@ export const useChat = () => {
       );
     };
 
-    const handleConversationAssigned = async (data: { conversationId: string; staffId: string }) => {
-      console.log("🎯 Conversation assigned, reloading history...", data);
+    const handleConversationAssigned = async () => {
       // Reload toàn bộ history để cập nhật assignment
       try {
         const history = await chatApi.getCustomerChatHistory();
@@ -132,22 +129,7 @@ export const useChat = () => {
       }
     };
 
-    const handleConversationUpdated = async () => {
-      console.log("🔄 Conversation updated, reloading history...");
-      // Reload history khi có update
-      try {
-        const history = await chatApi.getCustomerChatHistory();
-        setConversations(history);
-        const allMessages = history.flatMap((conv) => conv.messages);
-        setMessages(allMessages);
-      } catch (error) {
-        console.error("Failed to reload history after update:", error);
-      }
-    };
-
-    const handleMessagesRead = (payload: any) => {
-      console.log("👁️ Messages marked as read:", payload);
-      const readConvId = payload.conversationId || payload.ConversationId;
+    const handleMessagesRead = ({ conversationId: readConvId }: ConversationEvent) => {
       
       // Update isRead for all messages in the conversation
       setMessages((prev) =>
@@ -171,9 +153,7 @@ export const useChat = () => {
       );
     };
 
-    const handleConversationClosed = (payload: any) => {
-      console.log("🔒 Conversation closed:", payload);
-      const closedConvId = payload.conversationId || payload.ConversationId;
+    const handleConversationClosed = ({ conversationId: closedConvId }: ConversationEvent) => {
       
       // Update conversation status to Closed
       setConversations((prev) =>
@@ -187,14 +167,12 @@ export const useChat = () => {
 
     chatSignalRService.on("ReceiveMessage", handleReceiveMessage);
     chatSignalRService.on("ConversationAssigned", handleConversationAssigned);
-    chatSignalRService.on("ConversationUpdated", handleConversationUpdated);
     chatSignalRService.on("MessagesRead", handleMessagesRead);
     chatSignalRService.on("ConversationClosed", handleConversationClosed);
 
     return () => {
       chatSignalRService.off("ReceiveMessage", handleReceiveMessage);
       chatSignalRService.off("ConversationAssigned", handleConversationAssigned);
-      chatSignalRService.off("ConversationUpdated", handleConversationUpdated);
       chatSignalRService.off("MessagesRead", handleMessagesRead);
       chatSignalRService.off("ConversationClosed", handleConversationClosed);
     };

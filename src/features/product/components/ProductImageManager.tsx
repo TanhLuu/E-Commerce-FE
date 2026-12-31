@@ -1,7 +1,8 @@
 // src/features/product/components/ProductImageManager.tsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { productImageApi } from "../api/productImageApi";
 import type { ProductImage } from "../types/productImage";
+import { notifyError } from "../../../shared/utils/notify";
 
 interface ProductImageManagerProps {
   productId: string;
@@ -15,20 +16,22 @@ export default function ProductImageManager({ productId, readOnly = false }: Pro
   const [newImageUrl, setNewImageUrl] = useState("");
   const [setAsPrimary, setSetAsPrimary] = useState(false);
 
-  useEffect(() => {
-    fetchImages();
-  }, [productId]);
-
-  const fetchImages = async () => {
+  const fetchImages = useCallback(async () => {
     try {
       setLoading(true);
       const data = await productImageApi.getByProductId(productId);
       setImages(data);
     } catch (error) {
+      notifyError(error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    fetchImages();
+  }, [fetchImages]);
+
 
   const handleAddImage = async () => {
     if (!newImageUrl.trim()) {
@@ -46,6 +49,7 @@ export default function ProductImageManager({ productId, readOnly = false }: Pro
       setSetAsPrimary(false);
       fetchImages();
     } catch (error) {
+      notifyError(error);
     } finally {
       setUploading(false);
     }
@@ -59,7 +63,8 @@ export default function ProductImageManager({ productId, readOnly = false }: Pro
     try {
       await productImageApi.delete(imageId);
       fetchImages();
-    } catch (error: any) {
+    } catch (error) {
+      notifyError(error);
     }
   };
 
@@ -71,7 +76,8 @@ export default function ProductImageManager({ productId, readOnly = false }: Pro
     try {
       await productImageApi.updatePrimary(imageId, true);
       fetchImages();
-    } catch (error: any) {
+    } catch (error) {
+      notifyError(error);
     }
   };
 
